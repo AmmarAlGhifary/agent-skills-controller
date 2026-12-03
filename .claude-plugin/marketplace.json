@@ -1,0 +1,13 @@
+{
+  "name": "control-tower",
+  "owner": {
+    "name": "Ammar Al Ghifary"
+  },
+  "plugins": [
+    {
+      "name": "control-tower",
+      "source": "./",
+      "description": "Multi-session agent workflow: a CONTROLLER plus workers in their own git worktrees, for any agent."
+    }
+  ]
+}
