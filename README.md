@@ -1,85 +1,123 @@
 # control-tower
 
-One controller, several workers, safe git, any agent. A multi-session workflow for agentic development:
-a **CONTROLLER** session plans, reviews and pushes; **worker** sessions each code in their own git
-worktree and report back once. Sessions talk through `tower`, which works with any agent that runs in a
-terminal: Claude Code, Codex, Gemini CLI, Kimi, DeepSeek-based CLIs and others.
+Run several AI coding agents on one repo without them stepping on each other.
 
-## What you get
+- One **CONTROLLER** plans the work, reviews it, and is the only one that pushes.
+- **Workers** (MAIN-DEV, SEC-DEV, INSPECTOR) each code in their own git worktree and report back.
+- They talk with `tower`, which types a message straight into another agent's terminal.
+  It works with any terminal agent: Claude Code, Codex, Gemini CLI, Kimi and others.
 
-| Command | Purpose |
+```
+            you
+             |
+         CONTROLLER          plans, reviews, pushes, opens PRs
+        /    |     \
+  MAIN-DEV  SEC-DEV  INSPECTOR      code in their own worktrees, commit locally
+```
+
+## Install
+
+```bash
+git clone https://github.com/AmmarAlGhifary/control-tower.git ~/.agents/control-tower
+~/.agents/control-tower/install.sh
+```
+
+This installs the skills and puts `tower` in `~/.local/bin`. You need tmux.
+
+## Use it
+
+1. Set up the repo once. Open an agent in it and say: *"init this repo with the agent system"*.
+2. Start tmux and open one pane per agent, each in its own worktree:
+   ```bash
+   tmux new -s team                  # split panes with Ctrl-b %  or  Ctrl-b "
+   cd <worktree-1> && claude         # then type /controller
+   cd <worktree-2> && codex          # then type /main-dev
+   ```
+3. Tell the CONTROLLER what you want. It sends tasks to the workers and they send results back.
+
+## Roles
+
+| Command | Role |
 |---|---|
-| `/controller` | Start the orchestrator: read the handbook and profile, check git, PRs, worktrees and CI, report status |
-| `/main-dev` | Start the main worker: read its handbook sections, confirm its worktree, wait for a task |
-| `/sec-dev` | Start a parallel worker |
-| `/inspector` | Start the tests/lint/cleanup worker (no behavior changes) |
-| `/init-agent-repo` | Bootstrap a repo: lean CLAUDE.md, PLAN.md/PROGRESS.md, agent files ignored, optional project profile |
-| `agent-system` (auto) | The rules; loads when a session is named after a role or you say "use the agent system" |
-| `tower` (CLI) | Send a message straight into another session, like `SendMessage` but for any agent |
-
-Rules in short: only CONTROLLER pushes and opens PRs; releases need the owner's approval; workers never
-message each other; no AI attribution in commits; agent files (CLAUDE.md, PLAN.md, ...) are never committed.
-Full protocol: `skills/agent-system/references/AGENT-SYSTEM-GENERIC.md`.
+| `/controller` | Plans, reviews, pushes and opens PRs |
+| `/main-dev` | Main worker |
+| `/sec-dev` | Second worker, for parallel tasks |
+| `/inspector` | Tests, lint and cleanup, no behavior changes |
+| `/init-agent-repo` | Sets up a repo for agents |
 
 ## tower
 
-Every session runs in a tmux pane and takes a callsign. `tower send` types the message into the target's
-prompt and presses Enter, so it arrives exactly like input from the owner: an idle agent starts on it
-right away, a busy one picks it up when its harness takes queued input. Nothing is written to disk.
-
 ```bash
-tower callsign MAIN-DEV                       # done for you by /main-dev
-tower who                                     # list sessions
+tower who                                   # who is online
 tower send MAIN-DEV "Fix the failing login test"
-tower send CONTROLLER <<'EOF'                 # long, multi-line specs or results
+tower send CONTROLLER <<'EOF'               # longer messages
 PASS | 3f2a1c9 | src/login/* | ./gradlew test
 EOF
 ```
 
-Messages arrive prefixed `[TOWER from <SENDER>]`, and the rules treat them as peer messages, never as the
-owner. Options: `--no-enter` (paste only), `--flat` (one line, for agents whose input box submits on every
-newline). Requires tmux; same machine only.
+The message lands in the other agent's input as if you had typed it, starting with
+`[TOWER from <SENDER>]` so the agent knows it came from another agent and not from you.
+Nothing is saved to disk. Both agents must be in tmux on the same machine.
 
-## Install
+## The rules
 
-**Any agent, any machine** (Claude Code, Codex, Gemini/Antigravity, Cursor, Orca; plain `/controller` names):
+- Only the CONTROLLER pushes, opens PRs and tags releases.
+- Releases need your approval.
+- Workers never message each other.
+- No AI attribution in commits.
+- Agent files (`CLAUDE.md`, `PLAN.md`, `PROGRESS.md`, ...) are never committed.
+
+Full handbook: [`skills/agent-system/references/AGENT-SYSTEM-GENERIC.md`](skills/agent-system/references/AGENT-SYSTEM-GENERIC.md)
+
+## More
+
+<details>
+<summary>Install options</summary>
+
 ```bash
-git clone https://github.com/AmmarAlGhifary/control-tower.git ~/.agents/control-tower
-~/.agents/control-tower/install.sh                    # skills into ~/.agents/skills + tower into ~/.local/bin
-~/.agents/control-tower/install.sh --community        # + curated superpowers/karpathy/skill-creator skills
-~/.agents/control-tower/install.sh --global-rules     # + starter ~/.claude/CLAUDE.md if you have none
+install.sh --community       # also add curated community skills (superpowers, karpathy, skill-creator)
+install.sh --global-rules    # also add a starter ~/.claude/CLAUDE.md if you have none
 ```
-`install.sh` makes `~/.agents/skills` the single skills folder, symlinks `~/.claude/skills`,
-`~/.gemini/skills` and `~/.cursor/skills` to it (backing up anything there to `~/.agents/backups/`), and
-links this repo's skills and `bin/tower` so `git pull` updates them.
 
-**Claude Code plugin** (commands appear as `/control-tower:controller` etc.; run `install.sh` too if you
-want `tower`):
+`install.sh` makes `~/.agents/skills` the one skills folder and links `~/.claude/skills`,
+`~/.gemini/skills` and `~/.cursor/skills` to it. Anything already there is backed up to
+`~/.agents/backups/`. A `git pull` updates everything.
+
+**As a Claude Code plugin** (commands become `/control-tower:controller` and so on; you still need
+`install.sh` for `tower`):
+
 ```
 /plugin marketplace add AmmarAlGhifary/control-tower
 /plugin install control-tower@control-tower
 ```
-Use one method per machine for the skills, not both, or every skill shows up twice.
 
-## Start a team
+Pick one method per machine, or every skill shows up twice.
+</details>
 
-```bash
-cd <repo> && claude                  # then: "init this repo with the agent system"  (creates the profile)
-tmux new -s team                     # one pane per session (Ctrl-b % or Ctrl-b " to split)
-cd <worktree-1> && claude            # then /controller
-cd <worktree-2> && codex             # any agent; then /main-dev (or tell it to follow the main-dev skill)
-```
-Each role command registers the pane's callsign. Project prefixes such as `BP-CONTROLLER` are fine.
-Profiles live in `~/.agents/profiles/<PROJECT>-PROFILE.md` (override with `AGENT_PROFILES_DIR`); they
-hold local paths, so keep them out of public repos.
+<details>
+<summary>tower options</summary>
 
-Old role names (GIT-MASTER, MAIN-DEVELOPER, SECONDARY-DEVELOPER, QUALITY-CONTROL-CODE) are still
-recognized and map to CONTROLLER, MAIN-DEV, SEC-DEV and INSPECTOR.
+- `tower callsign NAME` names the current pane. The role commands do this for you.
+- `--no-enter` pastes the message without submitting it.
+- `--flat` sends it as one line, for agents that submit on every newline.
+- `tower whoami` and `tower off` show or drop this pane's name.
+</details>
+
+<details>
+<summary>Profiles and old names</summary>
+
+Each project has a profile in `~/.agents/profiles/<PROJECT>-PROFILE.md` (change the folder with
+`AGENT_PROFILES_DIR`). Profiles hold local paths, so keep them out of public repos.
+Project prefixes such as `BP-CONTROLLER` are fine.
+
+Old role names still work: GIT-MASTER, MAIN-DEVELOPER, SECONDARY-DEVELOPER and QUALITY-CONTROL-CODE
+map to CONTROLLER, MAIN-DEV, SEC-DEV and INSPECTOR.
+</details>
 
 ## Tests
 
 ```bash
-bash tests/tower_test.sh             # private tmux server, real panes
+bash tests/tower_test.sh
 ```
 
 ## License
