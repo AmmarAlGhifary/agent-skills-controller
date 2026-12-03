@@ -1,7 +1,7 @@
 {
   "name": "control-tower",
   "version": "0.1.0",
-  "description": "One controller, several workers, safe git, any agent: a multi-session workflow where each agent works in its own git worktree and sessions message each other through the tower CLI.",
+  "description": "Agent system skills for any coding agent: one CONTROLLER plans, reviews and pushes; workers each code in their own git worktree and report back. Optional tower CLI for live messaging.",
   "author": {
     "name": "Ammar Al Ghifary"
   },

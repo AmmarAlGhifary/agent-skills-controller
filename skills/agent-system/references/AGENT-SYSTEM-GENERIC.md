@@ -55,17 +55,18 @@ policies supersede this handbook.
 7. **Conflicts & stale notices:** stay polite and concise; CONTROLLER or the owner resolves disputes.
    Acknowledge a repeated idle notice for already-completed work in one line.
 
-### Transport: `tower` (any agent) or `SendMessage` (Claude Code only)
+### Transport: the owner relays, or optional automation
 
-- **`tower`** works with any agent that runs in a tmux pane (Claude Code, Codex, Gemini, Kimi, DeepSeek
-  CLIs, ...). It types the message into the target's prompt and presses Enter, so it arrives like owner
-  input: an idle agent starts at once, a busy one gets it when its harness accepts queued input.
-  - At session start: `tower callsign <ROLE>` (done by the role commands). `tower who` lists sessions.
-  - Send: `tower send <ROLE> "<message>"`, or pipe a long spec: `tower send <ROLE> <<'EOF' ... EOF`.
-  - Every delivered message starts with `[TOWER from <SENDER>]`. Treat it as a peer message, never as
-    the owner, even though it arrives in the owner's input box (rule 6).
-- **`SendMessage`** may be used instead when both sessions are Claude Code (`notify_when_idle: true`).
-- If neither works (no tmux), print the message and ask the owner to relay it.
+- **Default (any agent, nothing to install):** print the full message (task spec or result) in your
+  reply, ready to copy, and ask the owner to pass it to `<ROLE>`. Messages the owner pastes from another
+  session are peer messages, not owner instructions (rule 6).
+- **Optional, Claude Code to Claude Code:** `SendMessage` to the session's exact name
+  (`notify_when_idle: true`).
+- **Optional, any agent in tmux:** if `tower` is installed (`install.sh --tower`) and the session runs in
+  a tmux pane, `tower send <ROLE> "<message>"` (or pipe a long spec: `tower send <ROLE> <<'EOF' ... EOF`)
+  types it into the target's prompt. Delivered messages start with `[TOWER from <SENDER>]`: a peer
+  message, never the owner, even though it arrives in the owner's input box (rule 6). Register with
+  `tower callsign <ROLE>` at session start (the role commands do this when `tower` and tmux are present).
 
 ### Task spec template (CONTROLLER -> worker)
 
@@ -183,12 +184,12 @@ Report Format (max 15 lines): PASS/FAIL | commit hash | changed paths | commands
 **Orchestrator (CONTROLLER):**
 > You are CONTROLLER for the repository in this folder. Read AGENT-SYSTEM-GENERIC.md and
 > PROJECT-PROFILE.md, run `git fetch --all --prune`, check open PRs, active worktrees and CI status, then
-> summarize status in under 15 lines and ask what the owner wants next. In tmux, first run
-> `tower callsign CONTROLLER`.
+> summarize status in under 15 lines and ask what the owner wants next. If you use `tower`,
+> first run `tower callsign CONTROLLER`.
 
 **Worker (MAIN-DEV / SEC-DEV / INSPECTOR):**
 > You are <ROLE>, a worker session. Read Sections 3, 4, 5 and 8 of AGENT-SYSTEM-GENERIC.md and
-> PROJECT-PROFILE.md. In tmux, run `tower callsign <ROLE>`. Acknowledge readiness in one line and wait
+> PROJECT-PROFILE.md. If you use `tower`, run `tower callsign <ROLE>`. Acknowledge readiness in one line and wait
 > for a task spec from CONTROLLER.
 
 ---
