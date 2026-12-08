@@ -83,7 +83,8 @@ Steps:
 1) ...
 2) ...
 Verify Before Committing: <exact build, test and lint commands; pipe verbose output to tail -n 40>
-Rules: <commit style and attribution rule from the profile>; owner's prompt in the commit body;
+Rules: <commit style and attribution rule from the profile>;
+never copy the owner's prompt into the commit message;
 never commit to protected branches; never push or open PRs; stage explicit paths only; never commit
 agent files; no secrets.
 Report Format (max 15 lines): PASS/FAIL | commit hash | changed paths | commands run | blockers.
@@ -103,7 +104,7 @@ Report Format (max 15 lines): PASS/FAIL | commit hash | changed paths | commands
 - **Commit discipline:**
   - Never commit failing tests or broken builds. Never amend a pushed commit or one another session builds on.
   - One logical commit per owner prompt, in the profile's commit style (default: Conventional Commits).
-  - Record the owner's prompt verbatim in the commit body.
+  - The commit message describes the change. Never copy the owner's prompt into it.
   - Stage explicit paths (`git add <path1> <path2>`); never `git add -A` or `git add .`.
   - By default never commit agent files (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `PLAN.md`, `PROGRESS.md`,
     `PROJECT-PROFILE.md`, `.agents/`). They must be listed in `.gitignore` (or `.git/info/exclude` in employer/client repos).
