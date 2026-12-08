@@ -38,7 +38,7 @@ for d in */; do
 done
 
 echo "## agent and doc files"
-for f in CLAUDE.md AGENTS.md GEMINI.md .cursorrules PLAN.md PROGRESS.md README.md CONTRIBUTING.md \
+for f in AGENTS.md CLAUDE.md GEMINI.md .cursorrules PLAN.md PROGRESS.md README.md CONTRIBUTING.md \
   ARCHITECTURE.md docs/adr .claude/settings.json .claude/skills; do
   [ -e "$f" ] && echo "- $f$( [ -f "$f" ] && echo " ($(wc -l <"$f" | tr -d ' ') lines)")"
 done

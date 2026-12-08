@@ -15,3 +15,5 @@
   - SEC-DEV: `<paths>`
   - INSPECTOR: `<paths>`
 - **Project-specific rules:** <stack conventions, architecture boundaries>
+- **Commit style:** Conventional Commits
+- **AI attribution in commits and PRs:** none
