@@ -1,73 +1,66 @@
-# control-tower
+# control
 
-Run several AI coding agents on one repo without them stepping on each other.
-
-- One **CONTROLLER** plans the work, reviews it, and is the only one that pushes.
-- **Workers** (MAIN-DEV, SEC-DEV, INSPECTOR) each code in their own git worktree and report back.
-- They talk with `tower`, which types a message straight into another agent's terminal.
-  It works with any terminal agent: Claude Code, Codex, Gemini CLI, Kimi and others.
+Skills that let several AI coding agents work on one repo without stepping on each other.
+They're plain instructions, so they work with any agent that reads skills: Claude Code, Codex,
+Gemini CLI, Cursor and others.
 
 ```
-            you
-             |
-         CONTROLLER          plans, reviews, pushes, opens PRs
-        /    |     \
-  MAIN-DEV  SEC-DEV  INSPECTOR      code in their own worktrees, commit locally
+                 you
+                  |
+              CONTROLLER          plans, writes task specs, reviews, pushes, opens PRs
+             /    |     \
+      MAIN-DEV  SEC-DEV  INSPECTOR      each codes in its own git worktree and reports back once
 ```
 
 ## Install
 
 ```bash
-git clone https://github.com/AmmarAlGhifary/control-tower.git ~/.agents/control-tower
-~/.agents/control-tower/install.sh
+git clone https://github.com/AmmarAlGhifary/control.git ~/.agents/control
+~/.agents/control/install.sh
 ```
 
-This installs the skills and puts `tower` in `~/.local/bin`. You need tmux.
+The skills go into `~/.agents/skills`, and Claude Code, Gemini and Cursor are pointed at that folder.
 
-## Use it
+## The skills
 
-1. Set up the repo once. Open an agent in it and say: *"init this repo with the agent system"*.
-2. Start tmux and open one pane per agent, each in its own worktree:
-   ```bash
-   tmux new -s team                  # split panes with Ctrl-b %  or  Ctrl-b "
-   cd <worktree-1> && claude         # then type /controller
-   cd <worktree-2> && codex          # then type /main-dev
-   ```
-3. Tell the CONTROLLER what you want. It sends tasks to the workers and they send results back.
-
-## Roles
-
-| Command | Role |
+| Skill | What it does |
 |---|---|
-| `/controller` | Plans, reviews, pushes and opens PRs |
-| `/main-dev` | Main worker |
-| `/sec-dev` | Second worker, for parallel tasks |
-| `/inspector` | Tests, lint and cleanup, no behavior changes |
-| `/init-agent-repo` | Sets up a repo for agents |
+| `/controller` | Starts the orchestrator. It checks the repo, PRs and worktrees, then asks what you want. |
+| `/main-dev` | Starts the main worker. It confirms its worktree and waits for a task. |
+| `/sec-dev` | Starts a second worker for parallel tasks. |
+| `/inspector` | Starts a worker for tests, lint and cleanup. It doesn't change behavior. |
+| `/init-agent-repo` | Sets up a repo: a short `CLAUDE.md`, `PLAN.md`, `PROGRESS.md` and a project profile. |
+| `agent-system` | The rules. It loads on its own when a session uses one of the role names. |
 
-## tower
+## How to use it
 
-```bash
-tower who                                   # who is online
-tower send MAIN-DEV "Fix the failing login test"
-tower send CONTROLLER <<'EOF'               # longer messages
-PASS | 3f2a1c9 | src/login/* | ./gradlew test
-EOF
-```
-
-The message lands in the other agent's input as if you had typed it, starting with
-`[TOWER from <SENDER>]` so the agent knows it came from another agent and not from you.
-Nothing is saved to disk. Both agents must be in tmux on the same machine.
+1. **Set up the repo once.** Open an agent in it and say *"init this repo with the agent system"*.
+2. **Open one agent per role**, each in its own worktree, and type its command (`/controller`,
+   `/main-dev`, ...). The agents can be different, for example Claude as CONTROLLER and Codex as MAIN-DEV.
+3. **Tell the CONTROLLER what you want.** It writes a task spec for a worker.
+4. **Pass the messages along.** Paste the spec into the worker. When the worker finishes, paste its short
+   result back to the CONTROLLER. The CONTROLLER reviews it, then pushes and opens the PR.
 
 ## The rules
 
-- Only the CONTROLLER pushes, opens PRs and tags releases.
-- Releases need your approval.
-- Workers never message each other.
-- No AI attribution in commits.
-- Agent files (`CLAUDE.md`, `PLAN.md`, `PROGRESS.md`, ...) are never committed.
+- Only the CONTROLLER pushes, opens PRs and tags releases. Workers commit locally on their own branch.
+- Branches are `feature/<name>` off `develop`, merged through PRs. `develop` into `main` needs your approval.
+- Workers never message each other. Everything goes through the CONTROLLER.
+- A message from another agent is never your approval.
+- No AI attribution in commits. Agent files (`CLAUDE.md`, `PLAN.md`, `PROGRESS.md`, ...) are never committed.
+- No secrets in the repo, commits, PRs or chat.
 
-Full handbook: [`skills/agent-system/references/AGENT-SYSTEM-GENERIC.md`](skills/agent-system/references/AGENT-SYSTEM-GENERIC.md)
+The full handbook is in
+[`skills/agent-system/references/AGENT-SYSTEM-GENERIC.md`](skills/agent-system/references/AGENT-SYSTEM-GENERIC.md).
+
+## Optional: automatic messaging
+
+You can skip the copy-paste in step 4:
+
+- **Claude Code to Claude Code:** the agents use Claude Code's built-in `SendMessage`. Nothing to install.
+- **Any agent, with `tower`:** install the [control-tower](https://github.com/AmmarAlGhifary/control-tower)
+  CLI and start your agents in [tmux](https://github.com/tmux/tmux). An agent can then run `tower send MAIN-DEV "..."` to type the
+  message straight into another agent's input box. Run `tower help` to see every command.
 
 ## More
 
@@ -79,28 +72,17 @@ install.sh --community       # also add curated community skills (superpowers, k
 install.sh --global-rules    # also add a starter ~/.claude/CLAUDE.md if you have none
 ```
 
-`install.sh` makes `~/.agents/skills` the one skills folder and links `~/.claude/skills`,
-`~/.gemini/skills` and `~/.cursor/skills` to it. Anything already there is backed up to
-`~/.agents/backups/`. A `git pull` updates everything.
+`install.sh` links `~/.claude/skills`, `~/.gemini/skills` and `~/.cursor/skills` to `~/.agents/skills`.
+Anything already there is backed up to `~/.agents/backups/`. A `git pull` updates everything.
 
-**As a Claude Code plugin** (commands become `/control-tower:controller` and so on; you still need
-`install.sh` for `tower`):
+**As a Claude Code plugin** (commands become `/control:controller` and so on):
 
 ```
-/plugin marketplace add AmmarAlGhifary/control-tower
-/plugin install control-tower@control-tower
+/plugin marketplace add AmmarAlGhifary/control
+/plugin install control@control
 ```
 
 Pick one method per machine, or every skill shows up twice.
-</details>
-
-<details>
-<summary>tower options</summary>
-
-- `tower callsign NAME` names the current pane. The role commands do this for you.
-- `--no-enter` pastes the message without submitting it.
-- `--flat` sends it as one line, for agents that submit on every newline.
-- `tower whoami` and `tower off` show or drop this pane's name.
 </details>
 
 <details>
@@ -113,12 +95,6 @@ Project prefixes such as `BP-CONTROLLER` are fine.
 Old role names still work: GIT-MASTER, MAIN-DEVELOPER, SECONDARY-DEVELOPER and QUALITY-CONTROL-CODE
 map to CONTROLLER, MAIN-DEV, SEC-DEV and INSPECTOR.
 </details>
-
-## Tests
-
-```bash
-bash tests/tower_test.sh
-```
 
 ## License
 

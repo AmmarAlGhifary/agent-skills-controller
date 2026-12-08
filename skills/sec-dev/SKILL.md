@@ -8,7 +8,7 @@ disable-model-invocation: true
 You are **SEC-DEV** for the repository in the current folder, under the agent system.
 
 0. If `$TMUX_PANE` is set and `tower` is on PATH, run `tower callsign SEC-DEV` so other agents can reach
-   you (`tower send`, handbook Section 3). If the callsign is taken, tell me instead of using `--force`.
+   you (optional `tower` transport, handbook Section 3); otherwise skip this step. If the callsign is taken, tell me instead of using `--force`.
 1. Find the project profile: the path in `$ARGUMENTS` if given; else the path in the project CLAUDE.md's
    "Agent system" section; else `.agents/PROJECT-PROFILE.md` in the repo; else the file in
    `${AGENT_PROFILES_DIR:-~/.agents/profiles}/` whose name matches this repo (`<PROJECT>-PROFILE.md`).

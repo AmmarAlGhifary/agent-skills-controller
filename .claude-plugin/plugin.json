@@ -1,11 +1,11 @@
 {
-  "name": "control-tower",
+  "name": "control",
   "version": "0.1.0",
-  "description": "One controller, several workers, safe git, any agent: a multi-session workflow where each agent works in its own git worktree and sessions message each other through the tower CLI.",
+  "description": "Agent system skills for any coding agent: one CONTROLLER plans, reviews and pushes; workers each code in their own git worktree and report back. Optional live messaging with the control-tower CLI.",
   "author": {
     "name": "Ammar Al Ghifary"
   },
-  "repository": "https://github.com/AmmarAlGhifary/control-tower",
+  "repository": "https://github.com/AmmarAlGhifary/control",
   "license": "MIT",
   "keywords": ["multi-agent", "orchestrator", "git-worktree", "workflow", "skills"]
 }
