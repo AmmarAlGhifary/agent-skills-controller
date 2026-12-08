@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Install control-tower skills into the shared skills hub (~/.agents/skills), point
-# Claude Code / Gemini / Cursor skill folders at it, and link the `tower` CLI into ~/.local/bin. Safe to re-run.
+# Install the control skills into the shared skills hub (~/.agents/skills) and point
+# Claude Code / Gemini / Cursor skill folders at it. Safe to re-run.
 #   ./install.sh                 link this repo's skills into the hub
 #   ./install.sh --community     also install the curated community skills
-#   ./install.sh --global-rules  also install templates/CLAUDE.global.md if ~/.claude/CLAUDE.md is missing
+#   ./install.sh --global-rules  also install templates/AGENTS.global.md as each agent's global file if missing
 set -euo pipefail
 
 REPO="$(cd "$(dirname "$0")" && pwd)"
@@ -11,14 +11,13 @@ HUB="$HOME/.agents/skills"
 PROFILES="$HOME/.agents/profiles"
 STAMP="$(date +%Y%m%d-%H%M%S)"
 BACKUP="$HOME/.agents/backups/$STAMP"
-BIN="${TOWER_BIN_DIR:-$HOME/.local/bin}"
 COMMUNITY=0
 GLOBAL_RULES=0
 for a in "$@"; do
   case "$a" in
     --community) COMMUNITY=1 ;;
     --global-rules) GLOBAL_RULES=1 ;;
-    -h|--help) sed -n '2,7p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,6p' "$0"; exit 0 ;;
     *) echo "unknown option: $a" >&2; exit 2 ;;
   esac
 done
@@ -70,12 +69,6 @@ for l in "$HUB"/*; do
   case "$(readlink "$l")" in "$REPO"/skills/*) rm "$l"; echo "removed stale link $(basename "$l")" ;; esac
 done
 
-mkdir -p "$BIN"
-ln -sfn "$REPO/bin/tower" "$BIN/tower"
-echo "cli    $BIN/tower"
-case ":$PATH:" in *":$BIN:"*) ;; *) echo "note   add $BIN to PATH to use tower" ;; esac
-command -v tmux >/dev/null || echo "note   tower needs tmux (brew install tmux / apt install tmux)"
-
 if [ "$COMMUNITY" = 1 ]; then
   tmp="$(mktemp -d)"
   trap 'rm -rf "$tmp"' EXIT
@@ -100,13 +93,15 @@ PY
 fi
 
 if [ "$GLOBAL_RULES" = 1 ]; then
-  mkdir -p "$HOME/.claude"
-  if [ -e "$HOME/.claude/CLAUDE.md" ]; then
-    echo "rules  ~/.claude/CLAUDE.md exists; left alone (template: $REPO/templates/CLAUDE.global.md)"
-  else
-    cp "$REPO/templates/CLAUDE.global.md" "$HOME/.claude/CLAUDE.md"
-    echo "rules  installed ~/.claude/CLAUDE.md (fill in the Personal section)"
-  fi
+  for f in "$HOME/.claude/CLAUDE.md" "$HOME/.codex/AGENTS.md" "$HOME/.gemini/GEMINI.md"; do
+    [ -d "$(dirname "$f")" ] || continue
+    if [ -e "$f" ] || [ -L "$f" ]; then
+      echo "rules  $f exists; left alone (template: $REPO/templates/AGENTS.global.md)"
+    else
+      cp "$REPO/templates/AGENTS.global.md" "$f"
+      echo "rules  installed $f (fill in the Personal section)"
+    fi
+  done
 fi
 
 echo "done. Profiles go in $PROFILES/<PROJECT>-PROFILE.md"

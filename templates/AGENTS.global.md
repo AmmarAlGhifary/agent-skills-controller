@@ -1,9 +1,9 @@
 # Global Rules
 
 ## Skills
-- All global skills live in `~/.agents/skills/` (single source of truth). `~/.claude/skills` and
-  `~/.gemini/skills` are symlinks to it. Add or update skills there only. `synced/` is managed by
-  claude.ai: never edit it.
+- All global skills live in `~/.agents/skills/` (single source of truth). Agent-specific skill
+  folders are symlinks to it. Add or update skills there only. Never edit folders a
+  vendor manages (such as `synced/`).
 - Progressive disclosure: read a skill's `SKILL.md` only when it applies. Never open its `references/`
   or extra `.md` files unless the current task needs that exact detail.
 - Prefer running a skill's deterministic `scripts/` through the shell so only stdout enters context;
@@ -11,11 +11,11 @@
 - Superpowers skills (brainstorming, writing-plans, executing-plans, ...) default to
   `docs/superpowers/...`; use `PLAN.md` for the spec/plan and `PROGRESS.md` for state instead, unless
   the repo already uses another convention.
-- New repo or missing project CLAUDE.md: use the `init-agent-repo` skill.
+- New repo or missing project AGENTS.md: use the `init-agent-repo` skill.
 
 ## Context discipline
 - Subagent isolation: delegate broad codebase exploration, multi-location grep/file searches and log
-  parsing to a read-only `Explore` subagent and keep only its conclusion. A single known file or one
+  parsing to a read-only subagent, if you have one, and keep only its conclusion. A single known file or one
   targeted grep is done directly.
 - CLI over MCP: prefer `gh`, `git`, `adb`, `curl` and other native CLIs over MCP tools when both can do
   the job. Load MCP tool schemas only when no CLI fits.
@@ -39,7 +39,7 @@
 - Commit messages and PR descriptions: concise, conventional prefixes, no emojis.
 
 ## Agent files stay local
-- Never commit `CLAUDE.md`, `AGENTS.md`, `PLAN.md`, `PROGRESS.md`, `PROJECT-PROFILE.md` or `.agents/`.
+- Never commit `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `PLAN.md`, `PROGRESS.md`, `PROJECT-PROFILE.md` or `.agents/`.
   When creating one, make sure the repo ignores it: add the names to `.gitignore`; in employer/client repos
   use `.git/info/exclude` instead unless I say otherwise. If one is already tracked, tell me; don't untrack it.
 - Authorship is mine alone: never add `Co-Authored-By`, "Generated with ..." or any AI attribution to
