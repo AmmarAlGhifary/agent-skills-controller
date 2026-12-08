@@ -1,4 +1,4 @@
-# control-tower
+# control
 
 Skills that let several AI coding agents work on one repo without stepping on each other.
 They're plain instructions, so they work with any agent that reads skills: Claude Code, Codex,
@@ -15,8 +15,8 @@ Gemini CLI, Cursor and others.
 ## Install
 
 ```bash
-git clone https://github.com/AmmarAlGhifary/control-tower.git ~/.agents/control-tower
-~/.agents/control-tower/install.sh
+git clone https://github.com/AmmarAlGhifary/control.git ~/.agents/control
+~/.agents/control/install.sh
 ```
 
 The skills go into `~/.agents/skills`, and Claude Code, Gemini and Cursor are pointed at that folder.
@@ -58,8 +58,8 @@ The full handbook is in
 You can skip the copy-paste in step 4:
 
 - **Claude Code to Claude Code:** the agents use Claude Code's built-in `SendMessage`. Nothing to install.
-- **Any agent, with `tower`:** run `install.sh --tower` and start your agents in
-  [tmux](https://github.com/tmux/tmux). An agent can then run `tower send MAIN-DEV "..."` to type the
+- **Any agent, with `tower`:** install the [control-tower](https://github.com/AmmarAlGhifary/control-tower)
+  CLI and start your agents in [tmux](https://github.com/tmux/tmux). An agent can then run `tower send MAIN-DEV "..."` to type the
   message straight into another agent's input box. Run `tower help` to see every command.
 
 ## More
@@ -68,7 +68,6 @@ You can skip the copy-paste in step 4:
 <summary>Install options</summary>
 
 ```bash
-install.sh --tower           # also install the tower CLI (needs tmux)
 install.sh --community       # also add curated community skills (superpowers, karpathy, skill-creator)
 install.sh --global-rules    # also add a starter ~/.claude/CLAUDE.md if you have none
 ```
@@ -76,11 +75,11 @@ install.sh --global-rules    # also add a starter ~/.claude/CLAUDE.md if you hav
 `install.sh` links `~/.claude/skills`, `~/.gemini/skills` and `~/.cursor/skills` to `~/.agents/skills`.
 Anything already there is backed up to `~/.agents/backups/`. A `git pull` updates everything.
 
-**As a Claude Code plugin** (commands become `/control-tower:controller` and so on):
+**As a Claude Code plugin** (commands become `/control:controller` and so on):
 
 ```
-/plugin marketplace add AmmarAlGhifary/control-tower
-/plugin install control-tower@control-tower
+/plugin marketplace add AmmarAlGhifary/control
+/plugin install control@control
 ```
 
 Pick one method per machine, or every skill shows up twice.

@@ -1,8 +1,7 @@
 #!/usr/bin/env bash
-# Install control-tower skills into the shared skills hub (~/.agents/skills), point
+# Install the control skills into the shared skills hub (~/.agents/skills), point
 # Claude Code / Gemini / Cursor skill folders at it. Safe to re-run.
 #   ./install.sh                 link this repo's skills into the hub
-#   ./install.sh --tower         also link the optional `tower` CLI into ~/.local/bin (needs tmux)
 #   ./install.sh --community     also install the curated community skills
 #   ./install.sh --global-rules  also install templates/CLAUDE.global.md if ~/.claude/CLAUDE.md is missing
 set -euo pipefail
@@ -12,16 +11,13 @@ HUB="$HOME/.agents/skills"
 PROFILES="$HOME/.agents/profiles"
 STAMP="$(date +%Y%m%d-%H%M%S)"
 BACKUP="$HOME/.agents/backups/$STAMP"
-BIN="${TOWER_BIN_DIR:-$HOME/.local/bin}"
-TOWER=0
 COMMUNITY=0
 GLOBAL_RULES=0
 for a in "$@"; do
   case "$a" in
-    --tower) TOWER=1 ;;
     --community) COMMUNITY=1 ;;
     --global-rules) GLOBAL_RULES=1 ;;
-    -h|--help) sed -n '2,7p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,6p' "$0"; exit 0 ;;
     *) echo "unknown option: $a" >&2; exit 2 ;;
   esac
 done
@@ -73,13 +69,6 @@ for l in "$HUB"/*; do
   case "$(readlink "$l")" in "$REPO"/skills/*) rm "$l"; echo "removed stale link $(basename "$l")" ;; esac
 done
 
-if [ "$TOWER" = 1 ]; then
-  mkdir -p "$BIN"
-  ln -sfn "$REPO/bin/tower" "$BIN/tower"
-  echo "cli    $BIN/tower"
-  case ":$PATH:" in *":$BIN:"*) ;; *) echo "note   add $BIN to PATH to use tower" ;; esac
-  command -v tmux >/dev/null || echo "note   tower needs tmux (brew install tmux / apt install tmux)"
-fi
 
 if [ "$COMMUNITY" = 1 ]; then
   tmp="$(mktemp -d)"
