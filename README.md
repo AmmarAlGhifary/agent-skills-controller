@@ -1,4 +1,4 @@
-# control
+# agent-skills-controller
 
 Skills for running several coding agents on one repo without them stepping on each other.
 Only tested with Claude Code so far.
@@ -8,8 +8,8 @@ One **CONTROLLER** plans, reviews and pushes. **Workers** code in their own git 
 ## Install
 
 ```bash
-git clone https://github.com/AmmarAlGhifary/control.git ~/.agents/control
-~/.agents/control/install.sh
+git clone https://github.com/AmmarAlGhifary/agent-skills-controller.git ~/.agents/agent-skills-controller
+~/.agents/agent-skills-controller/install.sh
 ```
 
 Add `--global-rules` for starter global rules, or `--community` for extra community skills.
