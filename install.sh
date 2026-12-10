@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Install the control skills into the shared skills hub (~/.agents/skills) and point
+# Install the agent-skills-controller skills into the shared skills hub (~/.agents/skills) and point
 # Claude Code / Gemini / Cursor skill folders at it. Safe to re-run.
 #   ./install.sh                 link this repo's skills into the hub
 #   ./install.sh --community     also install the curated community skills

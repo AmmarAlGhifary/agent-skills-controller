@@ -1,11 +1,11 @@
 {
-  "name": "control",
+  "name": "agent-skills-controller",
   "version": "0.1.0",
   "description": "Agent system skills for any coding agent: one CONTROLLER plans, reviews and pushes; workers each code in their own git worktree and report back. Optional live messaging with the control-tower CLI.",
   "author": {
     "name": "Ammar Al Ghifary"
   },
-  "repository": "https://github.com/AmmarAlGhifary/control",
+  "repository": "https://github.com/AmmarAlGhifary/agent-skills-controller",
   "license": "MIT",
   "keywords": ["multi-agent", "orchestrator", "git-worktree", "workflow", "skills"]
 }
