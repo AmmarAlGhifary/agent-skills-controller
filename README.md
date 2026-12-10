@@ -20,8 +20,6 @@ Add `--global-rules` for starter global rules, or `--community` for extra commun
 2. Open one agent per role, each in its own worktree: `/controller`, `/main-dev`, `/sec-dev`, `/inspector`.
 3. Tell the CONTROLLER what you want, and pass messages between the agents.
 
-To skip the copy-paste, use [control-tower](https://github.com/AmmarAlGhifary/control-tower).
-
 The rules are in the [handbook](skills/agent-system/references/AGENT-SYSTEM-GENERIC.md).
 
 ## License
