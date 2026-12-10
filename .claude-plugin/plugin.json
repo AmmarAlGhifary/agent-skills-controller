@@ -1,7 +1,7 @@
 {
   "name": "agent-skills-controller",
   "version": "0.1.0",
-  "description": "Agent system skills for any coding agent: one CONTROLLER plans, reviews and pushes; workers each code in their own git worktree and report back. Optional live messaging with the control-tower CLI.",
+  "description": "Agent system skills for any coding agent: one CONTROLLER plans, reviews and pushes; workers each code in their own git worktree and report back.",
   "author": {
     "name": "Ammar Al Ghifary"
   },
